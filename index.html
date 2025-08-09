@@ -1,0 +1,419 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genetics & Inheritance Notes</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(45deg, #4facfe, #00f2fe, #a1c4fd, #c2e9fb);
+            background-size: 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        h1, h2, h3 {
+            color: #1e90ff;
+            border-bottom: 2px solid #1e90ff;
+            padding-bottom: 10px;
+        }
+
+        h1 { font-size: 2.5em; text-align: center; }
+        h2 { font-size: 1.8em; }
+        h3 { font-size: 1.4em; }
+
+        p, li {
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #f9f9f9;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #1e90ff;
+            color: white;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        .highlight {
+            background: #e6f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #1e90ff;
+            color: white;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        footer img {
+            width: 24px;
+            height: 24px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inheritance and Variance by Ritesh</h1>
+
+        <h2>3.1 Chromosomes and Mechanism of Inheritance</h2>
+        <p>The transmission of genetic information from generation to generation is known as <strong>heredity</strong> or <strong>inheritance</strong>. Gregor Mendel, born in Moravia in 1822, provided the first accurate explanation for the mechanism of inheritance using hybridization techniques in garden pea plants (<em>Pisum sativum</em>).</p>
+
+        <div class="highlight">
+            <h3>Mendel's Contribution</h3>
+            <p>Mendel studied seven traits in pea plants, processed data mathematically, and proposed that traits are controlled by <strong>factors</strong> (now called <strong>genes</strong>), which are particulate and segregate without blending during gamete formation.</p>
+        </div>
+
+        <h3>Reasons for Mendel's Success</h3>
+        <ul>
+            <li>Carefully planned experiments with large samples.</li>
+            <li>Accurate recording of results in terms of ratios.</li>
+            <li>Selection of pea plants with easily recognizable contrasting traits.</li>
+        </ul>
+
+        <table>
+            <tr>
+                <th>Pea Plant Trait</th>
+                <th>Dominant</th>
+                <th>Recessive</th>
+            </tr>
+            <tr><td>Seed Shape</td><td>Round (R)</td><td>Wrinkled (r)</td></tr>
+            <tr><td>Seed Color</td><td>Yellow (Y)</td><td>Green (y)</td></tr>
+            <tr><td>Pod Shape</td><td>Inflated (I)</td><td>Constricted (i)</td></tr>
+            <tr><td>Pod Color</td><td>Green (G)</td><td>Yellow (g)</td></tr>
+            <tr><td>Flower Color</td><td>Purple (P)</td><td>White (p)</td></tr>
+            <tr><td>Flower Location</td><td>Axial (A)</td><td>Terminal (a)</td></tr>
+            <tr><td>Plant Height</td><td>Tall (T)</td><td>Short (t)</td></tr>
+        </table>
+
+        <h3>Questions</h3>
+        <ul>
+            <li><strong>Is there a similarity between parents and offspring?</strong> Yes, due to inheritance of genes.</li>
+            <li><strong>What are the roles of chromosomes?</strong> Carriers of genetic material, responsible for heredity.</li>
+            <li><strong>How are hybrid seeds produced?</strong> By crossing two genetically different parents (e.g., pure tall × pure dwarf).</li>
+            <li><strong>Which are chromosomal disorders?</strong> Down’s, Turner’s, Klinefelter’s syndromes.</li>
+        </ul>
+
+        <h2>3.2 Genetic Terminology</h2>
+        <ul>
+            <li><strong>Character:</strong> Specific feature of an organism (e.g., height of stem).</li>
+            <li><strong>Trait:</strong> Detectable variant of a character (e.g., tall or dwarf).</li>
+            <li><strong>Factor:</strong> Unit of heredity responsible for a character, passed through gametes.</li>
+            <li><strong>Gene:</strong> Segment of DNA controlling a trait (e.g., T for tall).</li>
+            <li><strong>Alleles:</strong> Alternative forms of a gene at the same locus on homologous chromosomes (e.g., T, t).</li>
+            <li><strong>Dominant:</strong> Allele expressed in heterozygous condition (e.g., Tt → tall).</li>
+            <li><strong>Recessive:</strong> Allele expressed only in homozygous condition (e.g., tt → dwarf).</li>
+            <li><strong>Phenotype:</strong> External appearance (e.g., tall or dwarf).</li>
+            <li><strong>Genotype:</strong> Genetic makeup (e.g., TT, Tt, tt).</li>
+            <li><strong>Homozygous:</strong> Identical alleles (e.g., TT or tt).</li>
+            <li><strong>Heterozygous:</strong> Different alleles (e.g., Tt).</li>
+            <li><strong>Pure Line:</strong> Homozygous individuals from self-fertilization.</li>
+            <li><strong>Monohybrid:</strong> Heterozygous for one trait (e.g., Tt).</li>
+            <li><strong>Dihybrid:</strong> Heterozygous for two traits (e.g., RrYy).</li>
+            <li><strong>F1 Generation:</strong> First filial generation from a parental cross.</li>
+            <li><strong>F2 Generation:</strong> Progeny from selfing F1 individuals.</li>
+            <li><strong>Punnett Square:</strong> Diagram predicting cross outcomes.</li>
+            <li><strong>Homologous Chromosomes:</strong> Paired chromosomes with identical structure and genes.</li>
+            <li><strong>Back Cross:</strong> F1 crossed with either parent (e.g., Tt × TT).</li>
+            <li><strong>Test Cross:</strong> F1 crossed with homozygous recessive (e.g., Tt × tt).</li>
+            <li><strong>Phenotypic Ratio:</strong> Ratio of physical appearances in F2 (e.g., 3:1 for monohybrid).</li>
+            <li><strong>Genotypic Ratio:</strong> Ratio of genetic makeups in F2 (e.g., 1:2:1 for monohybrid).</li>
+        </ul>
+
+        <div class="highlight">
+            <p><strong>Example:</strong> Monohybrid cross (TT × tt → Tt) yields all tall in F1. F2 (Tt × Tt) gives phenotypic ratio 3:1 (tall:dwarf) and genotypic ratio 1:2:1 (TT:Tt:tt).</p>
+            <p><strong>Monohybrid Cross:</strong> TT × tt → Tt (F1), Tt × Tt → 1TT : 2Tt : 1tt (F2)</p>
+        </div>
+
+        <h2>3.3 Mendel's Laws of Inheritance</h2>
+        <ul>
+            <li><strong>Law of Dominance:</strong> In a cross between homozygous individuals with contrasting traits, the dominant allele appears in F1, masking the recessive allele.</li>
+            <li><strong>Law of Segregation:</strong> Alleles segregate during gamete formation, ensuring each gamete carries only one allele. Known as the Law of Purity of Gametes.</li>
+            <li><strong>Law of Independent Assortment:</strong> Genes on different chromosomes assort independently during gamete formation, producing new combinations (e.g., 9:3:3:1 in dihybrid cross).</li>
+        </ul>
+
+        <div class="highlight">
+            <p><strong>Example of Dihybrid Cross:</strong> Cross between round, yellow seeds (RRYY) and wrinkled, green seeds (rryy) yields RrYy (round, yellow) in F1. F2 shows a phenotypic ratio of 9:3:3:1.</p>
+            <p><strong>Dihybrid Cross:</strong> RRYY × rryy → RrYy (F1), RrYy × RrYy → 9:3:3:1 (F2)</p>
+            <p><strong>Why Buy F1 Hybrid Seeds Annually?</strong> F1 hybrids are heterozygous, producing variable offspring in F2. New F1 seeds ensure consistent traits.</p>
+        </div>
+
+        <h2>3.4 Back Cross and Test Cross</h2>
+        <p><strong>Back Cross:</strong> Crossing F1 progeny with either parent (e.g., Tt × TT or Tt × tt).</p>
+        <p><strong>Test Cross:</strong> Crossing F1 progeny with homozygous recessive parent (e.g., Tt × tt) to determine genotype. A 1:1 ratio indicates heterozygous; all dominant indicates homozygous.</p>
+        <div class="highlight">
+            <p><strong>Example:</strong> Test cross of a violet-flowered pea plant (V?) with white-flowered (vv). If all offspring are violet, the plant is VV; if 1:1 violet:white, it is Vv.</p>
+            <p><strong>Test Cross:</strong> Vv × vv → 1 Vv : 1 vv</p>
+        </div>
+
+        <h2>3.5 Deviations from Mendel's Findings</h2>
+        <ul>
+            <li><strong>Incomplete Dominance:</strong> Neither allele is fully dominant, resulting in an intermediate phenotype (e.g., RR × rr → Rr, pink flowers in <em>Mirabilis jalapa</em>). Phenotypic ratio: 1:2:1.</li>
+            <li><strong>Co-dominance:</strong> Both alleles express equally (e.g., RR × WW → RW, roan coat in cattle). Phenotypic and genotypic ratio: 1:2:1.</li>
+            <li><strong>Multiple Alleles:</strong> More than two alleles for a gene (e.g., A, B, O blood groups in humans).</li>
+            <li><strong>Pleiotropy:</strong> One gene affects multiple traits (e.g., Hb^S in sickle-cell anemia causes anemia and sickle-shaped RBCs).</li>
+        </ul>
+
+        <table>
+            <tr>
+                <th>Phenotype</th>
+                <th>Genotype</th>
+            </tr>
+            <tr><td>Normal wings</td><td>vg⁺</td></tr>
+            <tr><td>Nicked wings</td><td>vgⁿⁱ</td></tr>
+            <tr><td>Notched wings</td><td>vgⁿᵒ</td></tr>
+            <tr><td>Strap wings</td><td>vgˢᵗ</td></tr>
+            <tr><td>Vestigial wings</td><td>vg</td></tr>
+        </table>
+
+        <h2>3.6 Chromosomal Theory of Inheritance</h2>
+        <p>Proposed by Sutton and Boveri (1903), this theory states that chromosomes are carriers of genetic material. Genes are located on chromosomes, which segregate and assort independently during meiosis.</p>
+        <div class="highlight">
+            <h3>Key Points</h3>
+            <ul>
+                <li>Chromosomes are in pairs in somatic cells.</li>
+                <li>Each gamete carries one chromosome from a pair.</li>
+                <li>Fusion of male and female gametes restores diploid number.</li>
+            </ul>
+        </div>
+        <h3>Questions</h3>
+        <ul>
+            <li><strong>Homologous chromosome:</strong> Morphologically and genetically identical chromosomes in a diploid cell.</li>
+            <li><strong>Phase of meiosis-I:</strong> Homologous chromosomes segregate in anaphase I.</li>
+            <li><strong>Gene location:</strong> On chromosomes.</li>
+            <li><strong>Gene and chromosome behavior:</strong> Similar, as both segregate during meiosis without blending.</li>
+        </ul>
+
+        <h2>3.7 Chromosomes</h2>
+        <p>Chromosomes are filamentous bodies in the eukaryotic nucleus, composed of DNA, histone, and non-histone proteins. They are visible during cell division and are carriers of heredity.</p>
+        <ul>
+            <li><strong>Ploidy:</strong> Degree of chromosome set repetition (n, 2n, 3n, etc.).</li>
+            <li><strong>Euploidy:</strong> Exact multiples of haploid set (e.g., 2n = 46 in humans).</li>
+            <li><strong>Aneuploidy:</strong> Non-exact multiples (e.g., 2n+1, 2n-1).</li>
+        </ul>
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Centromere Position</th>
+                <th>Shape</th>
+            </tr>
+            <tr><td>Metacentric</td><td>Center</td><td>V-shaped</td></tr>
+            <tr><td>Submetacentric</td><td>Off-center</td><td>L-shaped</td></tr>
+            <tr><td>Acrocentric</td><td>Near end</td><td>J-shaped</td></tr>
+            <tr><td>Telocentric</td><td>At end</td><td>I-shaped</td></tr>
+        </table>
+        <p><strong>Sex Chromosomes:</strong> X (metacentric, genetically active) and Y (acrocentric, less active). Humans have 46 chromosomes (44 autosomes + XX/XY).</p>
+
+        <h2>3.8 Linkage and Crossing Over</h2>
+        <p><strong>Linkage:</strong> Genes on the same chromosome are inherited together. <strong>Complete linkage:</strong> No crossing over (e.g., X chromosome in <em>Drosophila</em> males). <strong>Incomplete linkage:</strong> Crossing over occurs (e.g., maize grain color and shape).</p>
+        <p><strong>Crossing Over:</strong> Exchange of segments between non-sister chromatids during pachytene of meiosis I, producing recombinants.</p>
+        <div class="highlight">
+            <p><strong>Morgan’s Experiments:</strong> In <em>Drosophila</em>, yellow-body, white-eyed females crossed with wild-type males showed 1.3% recombination (strong linkage) vs. 37.2% for white and miniature wings (loose linkage).</p>
+            <p><strong>Linkage Groups:</strong> All genes on a chromosome. Humans have 23, maize has 10.</p>
+        </div>
+
+        <h2>3.9 Autosomal Inheritance</h2>
+        <p>Autosomal inheritance involves traits controlled by genes on the 22 pairs of autosomes. Examples:</p>
+        <ul>
+            <li><strong>Widow’s Peak:</strong> Autosomal dominant (WW, Ww) vs. straight hairline (ww).</li>
+            <li><strong>Phenylketonuria (PKU):</strong> Autosomal recessive, caused by lack of phenylalanine hydroxylase, leading to mental retardation.</li>
+        </ul>
+
+        <h2>3.10 Sex Linked Inheritance</h2>
+        <p>Sex-linked inheritance involves genes on sex chromosomes. Types:</p>
+        <ul>
+            <li><strong>X-linked:</strong> Genes on non-homologous region of X chromosome (e.g., colour blindness, haemophilia). Males (X^cY) are more affected.</li>
+            <li><strong>Y-linked (Holandric):</strong> Genes on Y chromosome (e.g., hypertrichosis).</li>
+            <li><strong>Criss-cross Inheritance:</strong> Trait passes from father to daughter to grandson (e.g., X^cY × X^CX^C → X^CX^c daughters, X^CY sons).</li>
+        </ul>
+        <div class="highlight">
+            <p><strong>Colour Blindness:</strong> X^cY × X^CX^C → X^CX^c (carrier daughters), X^CY (normal sons)</p>
+        </div>
+
+        <h2>3.11 Sex Determination</h2>
+        <ul>
+            <li><strong>Humans (XX-XY):</strong> Males produce 50% X and 50% Y sperms; females produce X eggs. Father determines sex (X → female, Y → male).</li>
+            <li><strong>Birds (ZW-ZZ):</strong> Females (ZW) are heterogametic; males (ZZ) are homogametic.</li>
+            <li><strong>Honey Bees (Haplo-diploid):</strong> Females (2n=32) from fertilized eggs; males (n=16) from unfertilized eggs via parthenogenesis.</li>
+            <li><strong>Bonellia viridis:</strong> Environmental sex determination; larvae on seafloor become female, those in female’s uterus become male.</li>
+        </ul>
+
+        <h2>3.12 Genetic Disorders</h2>
+        <p><strong>Mendelian Disorders:</strong> Caused by gene mutations (e.g., thalassemia, sickle-cell anemia, PKU, colour blindness, haemophilia).</p>
+        <p><strong>Chromosomal Disorders:</strong> Caused by abnormal chromosome number or structure.</p>
+        <table>
+            <tr>
+                <th>Disorder</th>
+                <th>Cause</th>
+                <th>Symptoms</th>
+            </tr>
+            <tr><td>Thalassemia</td><td>Mutation in HBA1/HBA2 (chr 16) or HBB (chr 11)</td><td>Anemia, pale skin, abnormal RBCs</td></tr>
+            <tr><td>Down’s Syndrome</td><td>Trisomy 21 (47 chromosomes)</td><td>Mental retardation, flat face, stubby fingers</td></tr>
+            <tr><td>Turner’s Syndrome</td><td>XO (45 chromosomes)</td><td>Short stature, webbed neck, sterile</td></tr>
+            <tr><td>Klinefelter’s Syndrome</td><td>XXY (47 chromosomes)</td><td>Feminized males, sterile</td></tr>
+        </table>
+
+        <h2>Exercise Questions</h2>
+        <h3>Multiple Choice Questions</h3>
+        <ol>
+            <li>Phenotypic ratio of incomplete dominance in <em>Mirabilis jalapa</em>: <strong>b. 1:2:1</strong></li>
+            <li>In dihybrid cross, F2 generation phenotypes are 4, genotypes are: <strong>b. nine</strong></li>
+            <li>Cross with recessive to test genotype: <strong>d. test cross</strong></li>
+            <li>Same phenotypic and genotypic ratios: <strong>a. incomplete dominance</strong></li>
+            <li>Centromere near chromosome end: <strong>b. Acrocentric</strong></li>
+            <li>Chromosomal theory proposers: <strong>a. Sutton and Boveri</strong></li>
+            <li>Least likely inherited together: <strong>d. p and s</strong></li>
+            <li>Mismatch: <strong>a. Down’s syndrome = 44 + XY (correct: 45 + XX/XY + 21)</strong></li>
+            <li>Colourblind man × normal woman, son colourblind probability: <strong>a. 0%</strong></li>
+        </ol>
+
+        <h3>Very Short Answer Questions</h3>
+        <ul>
+            <li><strong>Test cross vs. back cross:</strong> Test cross is a back cross with homozygous recessive, but back cross can involve either parent.</li>
+            <li><strong>Law of dominance not universal:</strong> Exceptions like incomplete dominance and co-dominance exist.</li>
+            <li><strong>Definitions:</strong>
+                <ul>
+                    <li><strong>Dihybrid cross:</strong> Cross involving two traits (e.g., RRYY × rryy).</li>
+                    <li><strong>Homozygous:</strong> Identical alleles (e.g., TT).</li>
+                    <li><strong>Heterozygous:</strong> Different alleles (e.g., Tt).</li>
+                    <li><strong>Test cross:</strong> Cross with homozygous recessive to test genotype.</li>
+                    <li><strong>Allosome:</strong> Sex chromosome (X, Y).</li>
+                    <li><strong>Crossing over:</strong> Exchange of genetic material between homologous chromosomes during meiosis.</li>
+                    <li><strong>Autosomal recessive disorder:</strong> Phenylketonuria (PKU).</li>
+                    <li><strong>X-linked genes:</strong> Genes on non-homologous region of X chromosome.</li>
+                    <li><strong>Holandric traits:</strong> Y-linked traits (e.g., hypertrichosis).</li>
+                    <li><strong>Chromosomal disorder:</strong> Down’s syndrome (trisomy 21).</li>
+                    <li><strong>Complete sex linkage:</strong> Haemophilia.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>Short Answer Questions</h3>
+        <ul>
+            <li><strong>Seven pea plant traits:</strong> Seed shape, seed color, pod shape, pod color, flower color, flower location, plant height.</li>
+            <li><strong>Law of segregation:</strong> Called law of purity of gametes as alleles segregate without blending, ensuring pure gametes.</li>
+            <li><strong>Pleiotropy:</strong> One gene affects multiple traits (e.g., Hb^S causes sickle-cell anemia and RBC shape change).</li>
+            <li><strong>Mendel’s success reasons:</strong> Large samples, mathematical analysis, clear contrasting traits, controlled experiments.</li>
+            <li><strong>Father determines sex:</strong> Male sperms carry X or Y; X + X egg = female, Y + X egg = male.</li>
+            <li><strong>Linkage:</strong> Genes on same chromosome inherited together. Humans have 23 linkage groups.</li>
+            <li><strong>PKU:</strong> Autosomal recessive disorder due to lack of phenylalanine hydroxylase, causing mental retardation.</li>
+            <li><strong>X vs. Y chromosomes:</strong> X is metacentric, genetically active; Y is acrocentric, less active.</li>
+            <li><strong>Chromosomal theory:</strong> Chromosomes carry genes, segregate, and assort independently during meiosis.</li>
+        </ul>
+
+        <h3>Long Answer Questions</h3>
+        <ul>
+            <li><strong>Dihybrid cross:</strong> Cross involving two traits (e.g., RRYY × rryy → RrYy). F2 ratio: 9:3:3:1. Use Punnett square for visualization.</li>
+            <li><strong>Independent assortment:</strong> Genes on different chromosomes assort independently (e.g., RrYy → RY, Ry, rY, ry).</li>
+            <li><strong>Test cross significance:</strong> Determines genotype of dominant phenotype (e.g., Tt × tt → 1:1).</li>
+            <li><strong>Parthenogenesis in honey bees:</strong> Unfertilized eggs (n=16) develop into males; fertilized eggs (2n=32) into females.</li>
+            <li><strong>Carrier male error:</strong> Males cannot be carriers for X-linked traits as they have one X; recessive X-linked genes express in males.</li>
+            <li><strong>Chromosome structure:</strong> Consists of chromatids, centromere, kinetochores, telomeres, and chromonemata.</li>
+            <li><strong>Criss-cross inheritance:</strong> Trait passes from father to daughter to grandson (e.g., X^cY → X^CX^c → X^cY).</li>
+            <li><strong>Chromosome types:</strong> Metacentric, submetacentric, acrocentric, telocentric based on centromere position.</li>
+        </ul>
+
+        <p><strong>Notes by Ritesh Das</strong></p>
+    </div>
+
+    <footer>
+        <p>Follow us for more educational content!</p>
+        <a href="https://www.instagram.com/scie.nceanimator" target="_blank">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram Logo"> Instagram
+        </a>
+        <a href="https://whatsapp.com/channel/0029Vb5vGJp59PwYUO6GIn3G" target="_blank">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp Logo"> WhatsApp
+        </a>
+        <a href="https://youtube.com/@meme__1004" target="_blank">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Logo"> YouTube
+        </a>
+    </footer>
+</body>
+</html>
